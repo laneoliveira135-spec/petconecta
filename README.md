@@ -1,223 +1,214 @@
 # PetConecta 🐾
 
-Sistema de gerenciamento de doações para a ONG fictícia **PetConecta**, dedicada ao resgate e cuidado de cães e gatos em Porto Alegre/RS.
+**Projeto Integrador Extensionista II — Análise e Desenvolvimento de Sistemas | Atividades 1 e 2**
 
-**Projeto Integrador Extensionista II — ADS | Atividade 1**
+Sistema web de gerenciamento de doadores e doações para a ONG fictícia **PetConecta**, dedicada ao resgate e ao cuidado de cães e gatos em Porto Alegre/RS.
 
-## Objetivo do projeto
+## Objetivo
 
-O PetConecta tem como objetivo apoiar a organização das atividades de uma ONG de proteção animal, facilitando futuramente o gerenciamento de doadores, doações, campanhas e animais resgatados.
+Organizar o cadastro de doadores, o registro de doações e a consulta do histórico de contribuições, utilizando uma interface web integrada a uma API REST e a um banco de dados relacional.
 
-Nesta primeira atividade, foi desenvolvida a estrutura inicial da aplicação, com uma interface web e uma API para verificar a comunicação entre frontend e backend.
+Na Atividade 1, foi preparada a estrutura inicial do frontend e da API. Na Atividade 2, foram acrescentados o banco de dados, as operações de cadastro e o registro de doações com seus itens.
 
 ## Tecnologias utilizadas
 
-- **JavaScript:** linguagem de programação utilizada no projeto.
-
-- **Vite+:** ferramenta de desenvolvimento e compilação do frontend.
-
-- **HTML e CSS:** estrutura e apresentação da interface.
-
-- **Node.js:** ambiente de execução da API.
-
-- **Express:** framework utilizado para criar a API.
-
-- **Git:** controle de versões do projeto.
-
-- **GitHub:** hospedagem pública do código-fonte.
+- HTML, CSS e JavaScript: interface e comportamento da aplicação.
+- Vite+: execução e compilação do frontend.
+- Node.js e Express: servidor e rotas da API REST.
+- MySQL/MariaDB: armazenamento dos dados.
+- `mysql2`: conexão da API com o banco de dados.
+- `dotenv`: carregamento das variáveis de ambiente.
+- Git e GitHub: versionamento e publicação do código-fonte.
 
 ## Funcionalidades implementadas
 
-- Página inicial do PetConecta.
+- Página inicial com verificação da API e do banco de dados.
+- Listagem, cadastro, consulta individual, edição e exclusão de doadores.
+- Bloqueio de exclusão de doadores que possuem doações vinculadas.
+- Consulta do catálogo de itens, separados por categoria.
+- Registro de doações com doador, data, observação, itens e quantidades.
+- Consulta do histórico de doações com identificação do doador e detalhamento dos itens.
+- Validações de dados no navegador e na API, com mensagens de erro.
+- Consultas SQL parametrizadas e transações no registro de doações.
+- Layout adaptável a diferentes tamanhos de tela.
 
-- API Express com a rota `GET /api/health`.
+## Estrutura do projeto
 
-- Verificação do status de funcionamento da API.
+```text
+petconecta/
+├── database/
+│   ├── schema.sql          # estrutura do banco e das tabelas
+│   └── seed.sql            # dados fictícios para testes
+├── server/
+│   ├── index.js            # inicialização da API e rota de saúde
+│   ├── db.js               # conexão com MySQL
+│   ├── validacao.js        # regras de validação
+│   └── routes/
+│       ├── doadores.js     # operações com doadores
+│       ├── itens.js        # catálogo de itens
+│       └── doacoes.js      # registro e consulta de doações
+├── src/
+│   ├── main.js             # telas e navegação
+│   ├── api.js              # comunicação com a API
+│   └── style.css           # estilos da interface
+├── api.http                # requisições para testes manuais
+├── index.html
+├── vite.config.ts
+├── package.json
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
-- Exibição da data e hora retornadas pelo servidor.
+## Modelo de dados
 
-- Comunicação entre frontend e backend por meio do proxy `/api` configurado no Vite+.
+O banco **`petconecta`** contém cinco tabelas:
 
-- Configuração de variáveis de ambiente.
+| Tabela | Finalidade |
+| --- | --- |
+| `doador` | Armazena os dados de identificação e contato dos doadores. |
+| `categoria` | Classifica os materiais que podem ser doados. |
+| `item` | Define os itens do catálogo e suas unidades. |
+| `doacao` | Registra a data, o doador e a observação de cada doação. |
+| `doacao_item` | Relaciona cada doação aos itens recebidos e às respectivas quantidades. |
 
-- Scripts para desenvolvimento e compilação.
+Um doador pode ter várias doações. Cada doação pode conter vários itens, e um item pode constar em diferentes doações.
 
 ## Requisitos para execução
 
-Antes de iniciar, é necessário ter:
+- Windows com Node.js e Vite+ (`vp`) disponíveis.
+- MySQL ou MariaDB em execução, por exemplo pelo XAMPP.
+- Git para clonar e atualizar o repositório.
+- VS Code ou outro editor de código (opcional).
 
-- Node.js instalado.
-
-- Git instalado.
-
-- Vite+ disponível pelo comando `vp`.
-
-- VS Code (opcional).
-
-## Como executar no Windows
+## Instalação e execução no Windows
 
 ### 1. Obter o projeto
-
-Após sua publicação no GitHub, clone o repositório usando a URL pública correspondente:
-
-```powershell
-
-git clone https://github.com/laneoliveira135-spec/petconecta.git
-
-cd petconecta
-
-```
-
-Este é o endereço público do repositório do projeto.
-
-Se o projeto já estiver salvo no computador, basta abrir o PowerShell na pasta correspondente.
-
-### 2. Instalar as dependências
-
-```powershell
-
-vp install
-
-```
-
-### 3. Configurar as variáveis de ambiente
 
 No PowerShell:
 
 ```powershell
-
-Copy-Item .env.example .env
-
+git clone https://github.com/laneoliveira135-spec/petconecta.git
+cd petconecta
+vp install
 ```
 
-O arquivo `.env` contém configurações locais e não deve ser publicado no GitHub.
+Se o projeto já estiver no computador, abra o PowerShell na pasta que contém `package.json` e execute apenas `vp install`, se necessário.
+
+### 2. Preparar o banco de dados
+
+1. Inicie o MySQL pelo painel do XAMPP (para utilizar o phpMyAdmin, inicie também o Apache).
+2. Acesse `http://localhost/phpmyadmin/`.
+3. Importe **primeiro** `database/schema.sql`, que cria o banco e as cinco tabelas.
+4. Importe **depois** `database/seed.sql`, que insere dados fictícios para os testes.
+5. Verifique se o banco `petconecta` contém as tabelas `doador`, `categoria`, `item`, `doacao` e `doacao_item`.
+
+> **Atenção:** `schema.sql` contém `DROP DATABASE IF EXISTS petconecta`. Sua execução apaga os registros existentes desse banco. Utilize-o para preparar ou reinicializar apenas uma base de desenvolvimento sem dados que precisem ser mantidos.
+
+### 3. Configurar a conexão
+
+Na raiz do projeto, copie o arquivo de exemplo:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edite o arquivo `.env` no VS Code. Exemplo para uma instalação local padrão do XAMPP com usuário `root` sem senha:
+
+```ini
+PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=petconecta
+```
+
+Se foi criado um usuário específico para a aplicação, use o nome e a senha desse usuário em vez de `root`. O arquivo `.env.example` serve apenas de modelo, e os valores de acesso precisam corresponder à instalação local.
+
+O arquivo `.env` **não deve ser publicado no GitHub**.
 
 ### 4. Iniciar a API
 
-Abra o primeiro terminal na pasta do projeto:
+Em um terminal PowerShell, na pasta do projeto:
 
 ```powershell
-
 vp run api
-
 ```
 
-A API utiliza o endereço:
-
-http://localhost:3000
-
-Mantenha esse terminal aberto.
+A API é disponibilizada em `http://localhost:3000`. Mantenha o terminal aberto.
 
 ### 5. Iniciar o frontend
 
-Abra um segundo terminal na mesma pasta:
+Abra outro terminal PowerShell na mesma pasta e execute:
 
 ```powershell
-
 vp dev
-
 ```
 
-Acesse no navegador:
+Acesse `http://localhost:5173` no navegador.
 
-http://localhost:5173
+## Rotas principais da API
 
-A página deverá apresentar o status da API como `ok`, acompanhado da data e hora retornadas pelo servidor.
+| Método | Endereço | Descrição |
+| --- | --- | --- |
+| GET | `/api/health` | Verifica a API e a conexão com o banco. |
+| GET | `/api/doadores` | Lista os doadores. |
+| GET | `/api/doadores/:id` | Consulta um doador. |
+| POST | `/api/doadores` | Cadastra um doador. |
+| PUT | `/api/doadores/:id` | Atualiza os dados de um doador. |
+| DELETE | `/api/doadores/:id` | Exclui um doador sem doações associadas. |
+| GET | `/api/itens` | Lista os itens disponíveis no catálogo. |
+| GET | `/api/doacoes` | Lista as doações com seus respectivos itens. |
+| POST | `/api/doacoes` | Registra uma doação com itens. |
 
-## Testar a API diretamente
+As respostas utilizam códigos HTTP de sucesso e erro, como `200`, `201`, `204`, `400`, `404` e `409`. As mensagens de erro seguem o formato `{ "erro": "mensagem" }`.
 
-Acesse:
+### Verificar a conexão
 
-http://localhost:3000/api/health
+Abra `http://localhost:3000/api/health` e confira os campos `status` e `banco`. Quando ambos indicam `ok`, a API está ativa e consegue consultar o banco.
 
-Exemplo de resposta:
+### Testar as operações
 
-```json
-{
-  "status": "ok",
+O arquivo `api.http` contém exemplos de requisições. Ele pode ser executado no VS Code com a extensão REST Client, mantendo a API ligada.
 
-  "app": "PetConecta",
+Entre os cenários de validação estão o cadastro sem nome, doador inexistente, e-mail duplicado e tentativa de excluir um doador que já possui doações.
 
-  "hora": "2026-10-28T19:00:00.000Z"
-}
-```
+## Verificação do projeto
 
-O valor de `hora` varia conforme o momento da requisição.
-
-## Verificações do projeto
-
-Para verificar a formatação e identificar problemas de lint:
+Para conferir a formatação e outras verificações do projeto:
 
 ```powershell
-
 vp check
-
 ```
 
-Para gerar os arquivos de produção:
+Para gerar a versão compilada do frontend:
 
 ```powershell
-
 vp build
-
 ```
 
-A compilação gera a pasta `dist`, que não precisa ser enviada ao repositório.
+A pasta `dist` é gerada pelo processo de compilação e não precisa ser versionada.
 
-## Organização dos arquivos
+## Segurança e integridade dos dados
 
-| Arquivo ou pasta | Finalidade |
+- O acesso ao banco usa variáveis de ambiente.
+- Os valores recebidos nas consultas são enviados como parâmetros, evitando a montagem insegura de comandos SQL com entradas do usuário.
+- O registro de doações utiliza transação, de modo que a doação e seus itens sejam gravados em conjunto.
+- As chaves estrangeiras mantêm os vínculos entre doadores, doações, categorias e itens.
+- A API valida entradas e devolve mensagens de erro padronizadas.
+- O arquivo `.gitignore` exclui `.env`, `node_modules` e `dist` do versionamento.
 
-|---|---|
+## Evoluções futuras
 
-| `server/index.js` | Servidor Express e rota de saúde da API |
+O escopo atual concentra-se nos doadores e nas doações. Entre as possibilidades de evolução estão campanhas de arrecadação, cadastro de animais resgatados, autenticação de usuários e relatórios administrativos.
 
-| `src/main.js` | Código JavaScript da interface |
+## Repositório
 
-| `src/style.css` | Estilos visuais |
-
-| `index.html` | Documento HTML principal |
-
-| `vite.config.ts` | Configuração do Vite+ e proxy |
-
-| `package.json` | Dependências e scripts |
-
-| `.env.example` | Exemplo de variáveis de ambiente |
-
-| `.gitignore` | Arquivos excluídos do controle de versões |
-
-| `README.md` | Documentação do projeto |
-
-## Segurança e versionamento
-
-O projeto utiliza Git para registrar a evolução do desenvolvimento.
-
-O arquivo `.env` deve permanecer fora do repositório, enquanto `.env.example` pode ser publicado como referência.
-
-As dependências instaladas em `node_modules` e os arquivos de compilação em `dist` também não devem ser versionados.
-
-## Próximas etapas
-
-O projeto poderá evoluir com:
-
-- Banco de dados.
-
-- Cadastro de doadores.
-
-- Registro e acompanhamento de doações.
-
-- Gerenciamento de campanhas.
-
-- Cadastro de animais resgatados.
-
-- Autenticação de usuários.
-
-- Relatórios administrativos.
-
-Essas funcionalidades fazem parte do planejamento futuro e não estão implementadas nesta primeira atividade.
+https://github.com/laneoliveira135-spec/petconecta
 
 ---
 
-**Projeto acadêmico desenvolvido para o Projeto Integrador Extensionista II — ADS.**
+**Projeto Integrador Extensionista II — Análise e Desenvolvimento de Sistemas**
 
 **PetConecta — Tecnologia a serviço da proteção animal.**
