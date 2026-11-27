@@ -1,0 +1,57 @@
+@api = http://localhost:3000/api
+### Estado da API e do banco
+GET {{api}}/health
+### Listar doadores
+GET {{api}}/doadores
+### Consultar doador existente
+GET {{api}}/doadores/1
+### Consultar doador inexistente (404)
+GET {{api}}/doadores/9999
+### Cadastrar doador (201)
+POST {{api}}/doadores
+Content-Type: application/json
+
+{"nome":"Beatriz Ramos","email":"beatriz@exemplo.com","telefone":"(51) 99999-1111"}
+### Nome em branco (400)
+POST {{api}}/doadores
+Content-Type: application/json
+
+{"nome":""}
+### E-mail repetido (409, após cadastrar Beatriz)
+POST {{api}}/doadores
+Content-Type: application/json
+
+{"nome":"Outra Beatriz","email":"beatriz@exemplo.com"}
+### Atualizar doador 1 (200)
+PUT {{api}}/doadores/1
+Content-Type: application/json
+
+{"nome":"Marina Costa","email":"marina.costa@exemplo.com","telefone":"(51) 99999-2222"}
+### Tentar excluir doador com doações (409)
+DELETE {{api}}/doadores/1
+### Excluir doador sem doações (204, altera dados de exemplo)
+DELETE {{api}}/doadores/3
+### Listar itens
+GET {{api}}/itens
+### Listar doações
+GET {{api}}/doacoes
+### Registrar doação (201)
+POST {{api}}/doacoes
+Content-Type: application/json
+
+{"id_doador":1,"data_doacao":"2026-11-19","observacao":"Doação da comunidade","itens":[{"id_item":1,"quantidade":2}]}
+### Doação sem itens (400)
+POST {{api}}/doacoes
+Content-Type: application/json
+
+{"id_doador":1,"data_doacao":"2026-11-19","itens":[]}
+### Item inexistente (400 e rollback)
+POST {{api}}/doacoes
+Content-Type: application/json
+
+{"id_doador":1,"data_doacao":"2026-11-19","itens":[{"id_item":9999,"quantidade":1}]}
+### Item duplicado (400)
+POST {{api}}/doacoes
+Content-Type: application/json
+
+{"id_doador":1,"data_doacao":"2026-11-19","itens":[{"id_item":1,"quantidade":1},{"id_item":1,"quantidade":2}]}
