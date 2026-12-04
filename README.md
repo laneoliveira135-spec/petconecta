@@ -1,6 +1,6 @@
 # PetConecta 🐾
 
-**Projeto Integrador Extensionista II — Análise e Desenvolvimento de Sistemas | Atividades 1 e 2**
+**Projeto Integrador Extensionista II — Análise e Desenvolvimento de Sistemas | Atividades 1 e 2 e integração do login**
 
 Sistema web de gerenciamento de doadores e doações para a ONG fictícia **PetConecta**, dedicada ao resgate e ao cuidado de cães e gatos em Porto Alegre/RS.
 
@@ -99,11 +99,9 @@ Se o projeto já estiver no computador, abra o PowerShell na pasta que contém `
 
 1. Inicie o MySQL pelo painel do XAMPP (para utilizar o phpMyAdmin, inicie também o Apache).
 2. Acesse `http://localhost/phpmyadmin/`.
-3. Importe **primeiro** `database/schema.sql`, que cria o banco e as cinco tabelas.
-4. Importe **depois** `database/seed.sql`, que insere dados fictícios para os testes.
-5. Verifique se o banco `petconecta` contém as tabelas `doador`, `categoria`, `item`, `doacao` e `doacao_item`.
-
-> **Atenção:** `schema.sql` contém `DROP DATABASE IF EXISTS petconecta`. Sua execução apaga os registros existentes desse banco. Utilize-o para preparar ou reinicializar apenas uma base de desenvolvimento sem dados que precisem ser mantidos.
+3. **Banco novo:** importe `database/schema.sql` para criar as seis tabelas. Importe `database/seed.sql` uma única vez se quiser carregar os registros fictícios.
+4. **Banco existente:** exporte um backup pelo phpMyAdmin e importe apenas `database/migracao_usuario.sql`. O script cria a tabela de login se ela estiver ausente, preservando doadores, doações e contas existentes.
+5. Caso a tabela `usuario` já exista, confira se ela tem `id_usuario`, `nome`, `email` e `senha_hash`.
 
 ### 3. Configurar a conexão
 
@@ -122,13 +120,30 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=petconecta
+JWT_SECRET=
 ```
 
 Se foi criado um usuário específico para a aplicação, use o nome e a senha desse usuário em vez de `root`. O arquivo `.env.example` serve apenas de modelo, e os valores de acesso precisam corresponder à instalação local.
 
-O arquivo `.env` **não deve ser publicado no GitHub**.
+Gere um segredo local e cole o resultado no campo `JWT_SECRET` do `.env`.
 
-### 4. Iniciar a API
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+O `.env` contém credenciais locais. Mantenha o arquivo fora do GitHub.
+
+### 4. Criar uma conta, se necessário
+
+Se você já tem uma conta no banco, use o e-mail e a senha que já estavam cadastrados. Para criar uma conta nova, execute na pasta do projeto:
+
+```powershell
+node scripts/criar-usuario.js "Nome completo" "email@exemplo.com"
+```
+
+O comando gera uma senha e a exibe uma vez no terminal.
+
+### 5. Iniciar a API
 
 Em um terminal PowerShell, na pasta do projeto:
 
@@ -138,7 +153,7 @@ vp run api
 
 A API é disponibilizada em `http://localhost:3000`. Mantenha o terminal aberto.
 
-### 5. Iniciar o frontend
+### 6. Iniciar o frontend
 
 Abra outro terminal PowerShell na mesma pasta e execute:
 
@@ -153,6 +168,7 @@ Acesse `http://localhost:5173` no navegador.
 | Método | Endereço | Descrição |
 | --- | --- | --- |
 | GET | `/api/health` | Verifica a API e a conexão com o banco. |
+| POST | `/api/auth/login` | Valida e-mail e senha e emite um token. |
 | GET | `/api/doadores` | Lista os doadores. |
 | GET | `/api/doadores/:id` | Consulta um doador. |
 | POST | `/api/doadores` | Cadastra um doador. |
@@ -170,7 +186,7 @@ Abra `http://localhost:3000/api/health` e confira os campos `status` e `banco`. 
 
 ### Testar as operações
 
-O arquivo `api.http` contém exemplos de requisições. Ele pode ser executado no VS Code com a extensão REST Client, mantendo a API ligada.
+O arquivo `api.http` contém exemplos de requisições. Preencha as credenciais localmente e execute o login antes das rotas protegidas. Ele pode ser executado no VS Code com a extensão REST Client, mantendo a API ligada.
 
 Entre os cenários de validação estão o cadastro sem nome, doador inexistente, e-mail duplicado e tentativa de excluir um doador que já possui doações.
 
@@ -201,7 +217,7 @@ A pasta `dist` é gerada pelo processo de compilação e não precisa ser versio
 
 ## Evoluções futuras
 
-O escopo atual concentra-se nos doadores e nas doações. Entre as possibilidades de evolução estão campanhas de arrecadação, cadastro de animais resgatados, autenticação de usuários e relatórios administrativos.
+O escopo atual concentra-se nos doadores e nas doações. Entre as possibilidades de evolução estão campanhas de arrecadação, cadastro de animais resgatados, e relatórios administrativos.
 
 ## Repositório
 
